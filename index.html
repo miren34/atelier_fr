@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#274C43" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Atelier FR" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Atelier Français — Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --surface-subtle: #EFEDE8;
+      --ink: #18181B;
+      --muted: #52525B;
+      --line: #E4E4E7;
+      --accent: #274C43;
+      --accent-soft: #E8EFEA;
+      --secondary: #9A5B3A;
+      --secondary-soft: #F7ECE6;
+      --ok: #1E6F50;
+      --danger: #9F2A2A;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Sticky mobile header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(246, 245, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .header-meta {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 9px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+    }
+
+    /* Horizontal day strip */
+    .day-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      margin-bottom: 12px;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+
+    .day-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .day-btn.done:not(.active) {
+      background: var(--accent-soft);
+      border-color: #C4D6CC;
+      color: var(--accent);
+    }
+
+    .day-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .day-status-text {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .day-status-text strong {
+      color: var(--ink);
+    }
+
+    .btn-complete {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-complete.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .quote-card {
+      border-left: 3px solid var(--accent);
+    }
+
+    .quote-text {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.08rem;
+      margin: 0 0 6px;
+      font-weight: 500;
+    }
+
+    .quote-author {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .tag.warm {
+      color: var(--secondary);
+      background: var(--secondary-soft);
+    }
+
+    .topic {
+      margin: 0 0 12px;
+      font-size: 0.91rem;
+      color: var(--muted);
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .correction-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #C8D8CE;
+      font-size: 0.89rem;
+    }
+
+    .correction-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.sm {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      flex: 0 0 auto;
+    }
+
+    /* Visual Podcast Player */
+    .pod-card {
+      background: linear-gradient(135deg, #274C43 0%, #1D3932 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 20px rgba(39, 76, 67, 0.14);
+    }
+
+    .pod-cover {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.35rem;
+      color: #F7ECE6;
+    }
+
+    .pod-meta { flex: 1; min-width: 0; }
+    .pod-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 2px;
+    }
+    .pod-title { font-weight: 600; font-size: 0.98rem; line-height: 1.25; }
+    .pod-desc { font-size: 0.82rem; color: rgba(255, 255, 255, 0.82); margin-top: 2px; }
+
+    .pod-wave {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+      margin-top: 8px;
+    }
+    .pod-wave span {
+      width: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      display: block;
+    }
+    .pod-wave span:nth-child(1) { height: 40%; }
+    .pod-wave span:nth-child(2) { height: 85%; }
+    .pod-wave span:nth-child(3) { height: 55%; }
+    .pod-wave span:nth-child(4) { height: 100%; }
+    .pod-wave span:nth-child(5) { height: 65%; }
+    .pod-wave span:nth-child(6) { height: 90%; }
+    .pod-wave span:nth-child(7) { height: 45%; }
+    .pod-wave span:nth-child(8) { height: 75%; }
+    .pod-wave span:nth-child(9) { height: 50%; }
+    .pod-wave span:nth-child(10) { height: 35%; }
+
+    .pod-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .pod-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Flashcard */
+    .flash-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg);
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .flash-word {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Reading & clickable words */
+    .reading {
+      font-size: 0.98rem;
+      line-height: 1.88;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .reading p {
+      margin: 0 0 12px;
+    }
+    .reading p:last-child {
+      margin-bottom: 0;
+    }
+
+    .word-clickable {
+      cursor: pointer;
+      padding: 2px 3px;
+      border-radius: 5px;
+      transition: background 0.12s ease;
+    }
+
+    .word-clickable:hover,
+    .word-clickable.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .word-clickable.target {
+      border-bottom: 1.5px solid var(--secondary);
+    }
+
+    .lookup-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lookup-bar input {
+      flex: 1 1 160px;
+      min-height: 40px;
+    }
+
+    .lookup-res {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+
+    /* Apprentissages */
+    .bar-row { margin-bottom: 12px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-bg { height: 7px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fg { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .err-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .wrong { text-decoration: line-through; color: var(--danger); }
+    .right { color: var(--ok); font-weight: 500; }
+
+    /* Connectors reference */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .ref-item {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    .ref-fr { font-weight: 600; color: var(--accent); }
+    .ref-es { color: var(--muted); margin-top: 2px; }
+
+    /* Library */
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .lib-card {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Biblio Mode Switch & Repaso rápido */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      min-height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .review-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-stage {
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .review-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--bg);
+      min-height: 196px;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .review-card:active {
+      transform: scale(0.985);
+    }
+
+    .review-word {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .review-es {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      width: 100%;
+      max-width: 320px;
+      font-size: 1.02rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .review-hint {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .review-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .review-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Fixed 3-tab bottom navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translate(-50%, 10px);
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.84rem;
+      padding: 9px 15px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon-wrap" aria-hidden="true">
+        <img
+          class="brand-icon"
+          src="apple-touch-icon.png"
+          alt="Oui"
+          onload="this.nextElementSibling.style.display='none'"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"
+        />
+        <svg viewBox="0 0 40 40" width="34" height="34" style="display:block">
+          <circle cx="22" cy="22" r="12" fill="#E3ECEC" />
+          <path d="M10 24c0-7 6-13 13-11 4 1 6 5 4 10-2 5-9 8-14 7-3-1-4-3-3-6z" fill="none" stroke="#3B231A" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M23 26c2 3 5 2 8-4M29 27c2 2 5 1 8-2" fill="none" stroke="#3B231A" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M32 14c-2-2-1-5 2-5 1 0 2 1 2 1s1-1 2-1c3 0 4 3 2 5l-4 4-4-4z" fill="#EF4444" stroke="#3B231A" stroke-width="1.6" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Atelier Français</h1>
+        <div class="brand-sub">B1+ · QUOTIDIEN</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="chip-stat" id="dayChip">0/7 j.</span>
+      <span class="chip-stat" id="learnChip">12 ap.</span>
+      <span class="chip-stat" id="libChip">0 bib.</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: AUJOURD'HUI -->
+    <section id="tab-today">
+      <div class="day-strip" id="dayStrip"></div>
+
+      <div class="day-status-bar">
+        <div class="day-status-text" id="dayStatusText"></div>
+        <button class="btn-complete" id="toggleCompleteBtn">Marquer comme terminé</button>
+      </div>
+
+      <blockquote class="card quote-card">
+        <p class="quote-text" id="quoteText"></p>
+        <div class="quote-author" id="quoteAuthor"></div>
+      </blockquote>
+
+      <!-- Visual Podcast court card right after the quote -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Podcast court</h2>
+          <span class="tag" id="podDur"></span>
+        </div>
+        <div class="pod-card">
+          <div class="pod-cover">♪</div>
+          <div class="pod-meta">
+            <div class="pod-kicker">Écoute du jour</div>
+            <div class="pod-title" id="podTitle"></div>
+            <div class="pod-desc" id="podDesc"></div>
+            <div class="pod-wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="pod-pill" id="podPill"></div>
+        </div>
+      </div>
+
+      <!-- Single textarea writing card -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Sujet du jour <span class="tag" id="domainTag"></span></h2>
+          <button class="btn sm" id="toggleModelBtn">Exemple</button>
+        </div>
+        <p class="topic" id="topicPrompt"></p>
+        <textarea id="writingArea" rows="5" placeholder="Rédige ton texte en français (environ 80–120 mots)..."></textarea>
+        <div class="btn-row">
+          <button class="btn primary" id="submitWritingBtn">Envoyer et corriger</button>
+        </div>
+        <div class="correction-box hidden" id="correctionBox"></div>
+      </div>
+
+      <!-- Flashcard before reading -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Flashcard <span class="tag warm" id="flashPos"></span></h2>
+          <button class="btn sm" id="saveFlash">+ Biblio</button>
+        </div>
+        <div class="flash-box" id="flashBox" role="button" tabindex="0">
+          <div id="flashFront">
+            <div class="flash-word" id="flashWord"></div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Touche pour voir la traduction</div>
+          </div>
+          <div id="flashBack" class="hidden">
+            <div style="font-weight:600;" id="flashEs"></div>
+            <div style="font-style:italic; font-size:0.88rem; margin-top:6px;" id="flashEx"></div>
+            <div style="font-size:0.79rem; color:var(--secondary); margin-top:4px;" id="flashTrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Longer 3-paragraph reading with clickable FR -> ES lookup -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Lecture adaptée</h2>
+          <span class="tag">Touche un mot</span>
+        </div>
+        <div class="reading" id="reading"></div>
+        <div class="lookup-bar">
+          <input type="text" id="lookupInput" placeholder="Mot ou expression FR → ES" />
+          <button class="btn sm" id="lookupBtn">Traduire</button>
+          <button class="btn sm" id="saveLookup">+ Biblio</button>
+        </div>
+        <div class="lookup-res" id="lookupRes">Touche n’importe quel mot du texte ou cherche un mot pour voir sa traduction.</div>
+      </div>
+
+      <!-- Bottom logger for new words/phrases from books, podcasts, audios -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Nouvelles expressions &amp; mots</h2>
+          <span class="tag warm">Biblio</span>
+        </div>
+        <p class="topic">Enregistre les expressions ou mots repérés dans tes podcasts, livres ou audios.</p>
+        <div class="pod-stack">
+          <input type="text" id="podFr" placeholder="Mot ou phrase en français..." />
+          <input type="text" id="podEs" placeholder="Traduction en espagnol..." />
+          <select id="podCat">
+            <option value="Expressions">Expression</option>
+            <option value="Verbes">Verbe</option>
+            <option value="Substantifs">Substantif</option>
+            <option value="Adjectifs">Adjectif</option>
+            <option value="Adverbes">Adverbe</option>
+          </select>
+          <button class="btn primary" id="savePod">Enregistrer dans la bibliothèque</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: APPRENTISSAGES -->
+    <section id="tab-errors" class="hidden">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Bilan des apprentissages</h2></div>
+        <div id="errorBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Ajouter un apprentissage</h2></div>
+        <div class="pod-stack">
+          <select id="errCat">
+            <option value="Orthographe & accords">Orthographe &amp; accords</option>
+            <option value="Prépositions & locutions">Prépositions &amp; locutions</option>
+            <option value="Auxiliaires & temps">Auxiliaires &amp; temps</option>
+            <option value="Syntaxe & lexique">Syntaxe &amp; lexique</option>
+          </select>
+          <input type="text" id="errWrong" placeholder="Forme à éviter / brouillon" />
+          <input type="text" id="errRight" placeholder="Forme juste / règle retenue" />
+          <button class="btn primary" id="addError">Enregistrer</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Connecteurs &amp; nuances</h2>
+          <span class="tag">Repères</span>
+        </div>
+        <div class="ref-grid">
+          <div class="ref-item">
+            <div class="ref-fr">Certes, … mais / En revanche</div>
+            <div class="ref-es">Concesión y matiz: «es cierto que…, pero / por el contrario».</div>
+          </div>
+          <div class="ref-item">
+            <div class="ref-fr">À cause de / En raison de / Grâce à</div>
+            <div class="ref-es">Causa negativa o neutra vs. causa positiva (apoyo).</div>
+          </div>
+          <div class="ref-item">
+            <div class="ref-fr">Prendre du recul / Des délais serrés</div>
+            <div class="ref-es">Tomar perspectiva / plazos ajustados o muy cortos.</div>
+          </div>
+          <div class="ref-item">
+            <div class="ref-fr">Il me semble que / Se forger une opinion</div>
+            <div class="ref-es">Opinión graduada y construcción de criterio propio.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Carnet d’apprentissages</h2></div>
+        <div id="errorList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BIBLIO -->
+    <section id="tab-library" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Bibliothèque</h2>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Mode d'affichage">
+          <button class="mode-btn active" id="modeListBtn" type="button">Liste</button>
+          <button class="mode-btn" id="modeReviewBtn" type="button">Repaso rápido (3 min)</button>
+        </div>
+
+        <input type="text" id="libSearch" placeholder="Rechercher..." style="margin-bottom:10px;" />
+        <div class="filters" id="libFilters"></div>
+
+        <!-- Mode Liste -->
+        <div id="libGrid"></div>
+
+        <!-- Mode Repaso rápido -->
+        <div id="libReview" class="hidden">
+          <div class="review-controls">
+            <button class="btn sm" id="toggleEsBtn" type="button">Masquer l’espagnol</button>
+            <button class="btn sm" id="shuffleReviewBtn" type="button">Mélanger</button>
+          </div>
+          <div class="review-stage" id="reviewStage"></div>
+          <div class="review-nav" id="reviewNav">
+            <button class="btn" id="prevReviewBtn" type="button">← Précédente</button>
+            <span class="review-counter" id="reviewCounter">0 / 0</span>
+            <button class="btn primary" id="nextReviewBtn" type="button">Suivante →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Sauvegarde JSON</h2>
+          <span class="tag warm">Backup</span>
+        </div>
+        <p class="topic">Exporte ou restaure tes mots, apprentissages et brouillons pour ne rien perdre.</p>
+        <div class="btn-row">
+          <button class="btn" id="exportJsonBtn">Exporter JSON</button>
+          <button class="btn" id="importJsonBtn">Importer JSON</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json" class="hidden" />
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="nav-btn active" data-tab="today">Aujourd’hui</button>
+    <button class="nav-btn" data-tab="errors">Apprentissages</button>
+    <button class="nav-btn" data-tab="library">Biblio</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DAYS = [
+      {
+        id: "lun", label: "Lun 28", domain: "Société & numérique",
+        quote: "« Se vouloir libre, c’est aussi vouloir les autres libres. »", author: "Simone de Beauvoir",
+        topic: "Les algorithmes renforcent-ils nos opinions ou créent-ils des bulles ? Rédige un court paragraphe argumenté.",
+        model: "Les algorithmes privilégient les contenus qui déclenchent une réaction rapide. À force, ils enferment les lecteurs dans des chambres d’écho. Je préfère donc croiser plusieurs sources.",
+        flash: { word: "se débrouiller", pos: "Verbes", es: "apañárselas, resolver con lo disponible", ex: "Sans réseau, on s’est débrouillés avec un plan papier.", trap: "Garder le pronom réfléchi." },
+        reading: [
+          "Dans de nombreuses villes européennes, la façon de s’informer a profondément changé au cours des dix dernières années. De plus en plus de lecteurs constatent que les fils d’actualité automatisés mettent en avant des contenus émotionnels, courts et polarisants, plutôt que des analyses nuancées ou vérifiées.",
+          "Face à ce constat, certains choisissent de se débrouiller autrement : ils s’abonnent à des lettres d’information indépendantes, comparent la presse nationale et internationale et discutent davantage de leurs lectures autour d’un café ou dans des ateliers.",
+          "L’enjeu n’est pas de rejeter le numérique en bloc, mais de garder un esprit critique. Prendre du recul avant de partager un article permet de limiter la désinformation et de nourrir des échanges plus sereins."
+        ],
+        pod: { title: "Le billet sciences — franceinfo", desc: "Impact des technologies au quotidien.", dur: "~4 min" }
+      },
+      {
+        id: "mar", label: "Mar 29", domain: "Philosophie",
+        quote: "« Le bonheur n’est pas une idée neuve en Europe. »", author: "Saint-Just",
+        topic: "Peut-on cultiver la lenteur dans une société tournée vers la productivité ?",
+        model: "Notre époque valorise l’urgence permanente, même pendant les loisirs. Pourtant, le cerveau a besoin de pauses sans écran pour apaiser l’attention et retrouver de la clarté.",
+        flash: { word: "apaiser", pos: "Verbes", es: "calmar, apaciguar", ex: "La lecture du soir apaise l’esprit.", trap: "Orthographe : apaiser." },
+        reading: [
+          "Depuis quelques années, un nombre croissant de citadins s’interroge sur le rythme effréné du travail, des notifications continues et de la consommation. Les spécialistes rappellent que l’attention humaine n’est pas extensible à l’infini et que le multitâche fatigue la mémoire.",
+          "Pour apaiser le quotidien, certains réintroduisent des rituels simples : marcher sans écouteurs, lire un chapitre avant de dormir ou réserver des plages horaires sans téléphone. Ces habitudes redonnent de la densité au temps libre.",
+          "Ralentir ne signifie pas renoncer à ses projets ni manquer d’ambition. C’est plutôt choisir ses priorités, accepter des délais raisonnables et préserver une qualité de présence."
+        ],
+        pod: { title: "Les Pieds sur terre (extrait)", desc: "Récits du réel et réflexions.", dur: "~10 min" }
+      },
+      {
+        id: "mer", label: "Mer 30", domain: "Culture",
+        quote: "« L’art est le plus court chemin d’un homme à un autre. »", author: "André Malraux",
+        topic: "Quelle œuvre récente (livre, film, essai) a déplacé ton regard sur un sujet ?",
+        model: "J’ai récemment terminé un essai sur la radicalisation en ligne. Ce qui m’a marquée, c’est la place des émotions dans les récits, souvent plus parlante que les statistiques.",
+        flash: { word: "bouleversant", pos: "Adjectifs", es: "conmovedor, sobrecogedor", ex: "Ce documentaire est bouleversant.", trap: "Accord : bouleversante." },
+        reading: [
+          "Lorsqu’un documentaire ou un roman aborde des sujets sensibles, l’efficacité du récit tient souvent à la justesse des témoignages et à la retenue du ton. Un livre bouleversant ne cherche pas forcément à choquer dès la première page.",
+          "Il met plutôt en lumière des failles humaines que l’on n’osait pas nommer, en laissant au lecteur l’espace nécessaire pour réfléchir. Dans les médiathèques et les clubs de lecture, ces œuvres favorisent un dialogue plus nuancé.",
+          "Partager ses impressions après une séance permet de dépasser la simple consommation culturelle et de découvrir d’autres interprétations d’une même histoire."
+        ],
+        pod: { title: "Le Book Club — France Culture", desc: "Livres et idées.", dur: "~12 min" }
+      },
+      {
+        id: "jeu", label: "Jeu 31", domain: "Sciences",
+        quote: "« Rien ne se perd, rien ne se crée, tout se transforme. »", author: "Antoine Lavoisier",
+        topic: "Quelle innovation écologique te paraît la plus réaliste à dix ans ?",
+        model: "L’amélioration du stockage d’énergie et le développement des transports collectifs restent essentiels. La sobriété joue un rôle aussi important que la technologie.",
+        flash: { word: "sobre", pos: "Adjectifs", es: "sobrio, moderado", ex: "Une architecture sobre vieillit bien.", trap: "Sens selon le contexte." },
+        reading: [
+          "La transition écologique ne repose pas uniquement sur de nouvelles inventions techniques ou sur des promesses lointaines. Les architectes et les urbanistes soulignent l’intérêt d’une approche sobre, attentive aux ressources déjà disponibles.",
+          "Rénover l’existant, privilégier les matériaux locaux et faciliter les déplacements à vélo ou en train réduisent l’empreinte carbone tout en améliorant le confort thermique des logements.",
+          "À l’échelle d’un quartier, ces décisions transforment durablement la qualité de vie et montrent que l’innovation peut rimer avec mesure."
+        ],
+        pod: { title: "La Science, CQFD", desc: "Éclairages scientifiques courts.", dur: "~7 min" }
+      },
+      {
+        id: "ven", label: "Ven 1", domain: "Travail",
+        quote: "« Travaille en silence, laisse le succès faire du bruit. »", author: "Proverbe",
+        topic: "Le télétravail renforce-t-il ou fragilise-t-il la cohésion d’équipe ?",
+        model: "Le travail à distance offre une souplesse précieuse, mais il réduit les échanges spontanés. Un modèle hybride bien organisé reste souvent le compromis le plus équilibré.",
+        flash: { word: "enjeu", pos: "Substantifs", es: "reto, apuesta", ex: "L’autonomie numérique est un enjeu clé.", trap: "Pluriel : des enjeux." },
+        reading: [
+          "Généralisé ces dernières années, le travail hybride s’installe durablement dans de nombreuses entreprises. Si les salariés apprécient le gain de temps dans les transports et la souplesse d’organisation, certains évoquent une perte de repères collectifs.",
+          "Les équipes qui fonctionnent le mieux distinguent clairement les tâches individuelles des moments de coopération. Elles évitent les réunions superflues et protègent l’attention de chacun.",
+          "Le véritable enjeu consiste donc à clarifier les objectifs, à maintenir des liens humains réguliers et à respecter le droit à la déconnexion."
+        ],
+        pod: { title: "L’Éco en un éclair", desc: "Décryptage économique bref.", dur: "~5 min" }
+      },
+      {
+        id: "sam", label: "Sam 2", domain: "Voyages",
+        quote: "« Voyager, c’est se confronter à l’autre sans préjugés. »", author: "Nicolas Bouvier",
+        topic: "Compare deux lieux connus : qu’est-ce qui modifie le regard du voyageur ?",
+        model: "Lors de mon dernier voyage en Corée, le contraste entre les temples anciens et les quartiers modernes m’a frappée. Observer la vie quotidienne aide à nuancer ses idées reçues.",
+        flash: { word: "nuancer", pos: "Verbes", es: "matizar", ex: "Il faut nuancer les clichés.", trap: "Cédille : nous nuançons." },
+        reading: [
+          "Partir à l’étranger modifie souvent la manière dont on perçoit son propre pays. En observant les transports, les horaires des commerces ou la place accordée à la lecture dans l’espace public, le voyageur est invité à nuancer ses certitudes.",
+          "Les contrastes architecturaux et culturels prennent davantage de sens lorsque l’on s’intéresse à l’histoire locale plutôt qu’aux seuls lieux emblématiques.",
+          "Comprendre un contexte différent demande du temps, de la curiosité et une certaine disponibilité d’esprit face aux imprévus."
+        ],
+        pod: { title: "Carnet de campagne", desc: "Territoires et initiatives.", dur: "~6 min" }
+      },
+      {
+        id: "dim", label: "Dim 3", domain: "Société",
+        quote: "« Lire, c’est voyager ; partir, c’est lire. »", author: "Proverbe",
+        topic: "Quel défi culturel d’une semaine proposerais-tu à ton entourage ?",
+        model: "Je proposerais sept jours sans réseaux sociaux le soir, remplacés par un essai court ou un podcast. Le dimanche, chacun partagerait une idée marquante.",
+        flash: { word: "susciter", pos: "Verbes", es: "suscitar, despertar", ex: "Ce débat a suscité de nombreuses réactions.", trap: "Conserver le s après u." },
+        reading: [
+          "À l’approche d’un nouveau cycle, de nombreux groupes d’amis lancent des défis culturels collectifs : lire un essai par semaine, découvrir un cinéma de quartier ou écouter un podcast d’investigation.",
+          "Ces initiatives peuvent susciter des échanges riches, à condition de rester souples et de ne pas transformer l’apprentissage en contrainte culpabilisante.",
+          "Un bilan partagé le dimanche suffit souvent à ancrer de nouvelles idées et à raviver l’envie de lire en français."
+        ],
+        pod: { title: "Journal en français facile (RFI)", desc: "Révision hebdomadaire.", dur: "~10 min" }
+      }
+    ];
+
+    const DICT = {
+      dans: "en / dentro de", nombreuses: "numerosas", villes: "ciudades", européennes: "europeas",
+      façon: "forma / manera", informer: "informarse", profondément: "profundamente", changé: "cambiado",
+      cours: "curso / transcurso", dix: "diez", dernières: "últimas", années: "años",
+      plus: "más", lecteurs: "lectores", constatent: "constatan / observan", fils: "hilos / feeds",
+      actualité: "actualidad", automatisés: "automatizados", mettent: "ponen / colocan", avant: "delante / en valor",
+      contenus: "contenidos", émotionnels: "emocionales", courts: "cortos / breves", polarisants: "polarizantes",
+      plutôt: "antes / en lugar de", analyses: "análisis", nuancées: "matizadas", vérifiées: "verificadas",
+      face: "ante / frente a", constat: "constatación", certains: "algunos", choisissent: "eligen",
+      débrouiller: "apañárselas / resolver", autrement: "de otra manera", abonnent: "suscriben",
+      lettres: "cartas / boletines", information: "información", indépendantes: "independientes",
+      comparent: "comparan", presse: "prensa", nationale: "nacional", internationale: "internacional",
+      discutent: "debaten / comentan", davantage: "más", lectures: "lecturas", ateliers: "talleres",
+      enjeu: "reto / cuestión clave", rejeter: "rechazar", numérique: "digital", bloc: "bloque",
+      garder: "mantener / conservar", esprit: "mente / espíritu", critique: "crítico", recul: "perspectiva / distancia",
+      partager: "compartir", article: "artículo", permet: "permite", limiter: "limitar",
+      désinformation: "desinformación", nourrir: "nutrir / alimentar", échanges: "intercambios", sereins: "serenos",
+      depuis: "desde", quelques: "algunos", croissant: "creciente", citadins: "habitantes de ciudad",
+      interroge: "cuestiona / pregunta", rythme: "ritmo", effréné: "frenético", travail: "trabajo",
+      notifications: "notificaciones", continues: "continuas", consommation: "consumo", spécialistes: "especialistas",
+      rappellent: "recuerdan", attention: "atención", humaine: "humana", extensible: "extensible",
+      infini: "infinito", multitâche: "multitarea", fatigue: "cansa / agota", mémoire: "memoria",
+      apaiser: "calmar / apaciguar", quotidien: "día a día", réintroduisent: "reintroducen", rituels: "rituales",
+      simples: "sencillos", marcher: "caminar", sans: "sin", écouteurs: "auriculares",
+      lire: "leer", chapitre: "capítulo", dormir: "dormir", réserver: "reservar",
+      plages: "franjas", horaires: "horarios", téléphone: "teléfono", habitudes: "hábitos",
+      redonnent: "devuelven", densité: "densidad", libre: "libre", ralentir: "ir más despacio",
+      signifie: "significa", renoncer: "renunciar", projets: "proyectos", manquer: "faltar / carecer",
+      ambition: "ambición", choisir: "elegir", priorités: "prioridades", accepter: "aceptar",
+      délais: "plazos", raisonnables: "razonables", préserver: "preservar", qualité: "calidad", présence: "presencia",
+      documentaire: "documental", roman: "novela", aborde: "aborda", sujets: "temas", sensibles: "sensibles",
+      efficacité: "eficacia", récit: "relato", tient: "depende / radica", justesse: "precisión / justeza",
+      témoignages: "testimonios", retenue: "contención", ton: "tono", bouleversant: "conmovedor / sobrecogedor",
+      cherche: "busca", forcément: "necesariamente", choquer: "chocar / impactar", première: "primera",
+      page: "página", lumière: "luz", failles: "fisuras / fallas", osait: "atrevía", nommer: "nombrar",
+      médiathèques: "mediatecas", clubs: "clubes", œuvres: "obras", favorisent: "favorecen", dialogue: "diálogo",
+      impressions: "impresiones", séance: "sesión", dépasser: "superar", découvrir: "descubrir",
+      interprétations: "interpretaciones", histoire: "historia", transition: "transición", écologique: "ecológica",
+      repose: "descansa / se basa", uniquement: "únicamente", nouvelles: "nuevas", inventions: "invenciones",
+      techniques: "técnicas", promesses: "promesas", lointaines: "lejanas", architectes: "arquitectos",
+      urbanistes: "urbanistas", soulignent: "destacan", intérêt: "interés", approche: "enfoque",
+      sobre: "sobrio / moderado", attentive: "atenta", ressources: "recursos", disponibles: "disponibles",
+      rénover: "renovar", existant: "existente", privilégier: "priorizar", matériaux: "materiales",
+      locaux: "locales", faciliter: "facilitar", déplacements: "desplazamientos", vélo: "bicicleta",
+      train: "tren", réduisent: "reducen", empreinte: "huella", améliorant: "mejorando", confort: "confort",
+      thermique: "térmico", logements: "viviendas", échelle: "escala", quartier: "barrio",
+      décisions: "decisiones", transforment: "transforman", durablement: "de forma duradera", vie: "vida",
+      rhyme: "rimar", mesure: "medida", généralisé: "generalizado", après: "después de", crise: "crisis",
+      sanitaire: "sanitaria", hybride: "híbrido", installe: "instala", entreprises: "empresas",
+      salariés: "empleados", apprécient: "aprecian", gain: "ahorro / ganancia", temps: "tiempo",
+      transports: "transportes", organisation: "organización", évoquent: "mencionan", perte: "pérdida",
+      repères: "referentes", collectifs: "colectivos", équipes: "equipos", fonctionnent: "funcionan",
+      distinguent: "distinguen", clairement: "claramente", tâches: "tareas", individuelles: "individuales",
+      coopération: "cooperación", évitent: "evitan", réunions: "reuniones", superflues: "superfluas",
+      protègent: "protegen", véritable: "verdadero", consiste: "consiste", clarifier: "aclarar",
+      objectifs: "objetivos", maintenir: "mantener", liens: "vínculos", réguliers: "regulares",
+      respecter: "respetar", droit: "derecho", déconnexion: "desconexión", partir: "partir / salir",
+      étranger: "extranjero", modifie: "modifica", manière: "manera", perçoit: "percibe", propre: "propio",
+      pays: "país", observant: "observando", horaires: "horarios", commerces: "comercios",
+      place: "lugar / espacio", accordée: "otorgado", public: "público", voyageur: "viajero",
+      invité: "invitado", nuancer: "matizar", certitudes: "certezas", contrastes: "contrastes",
+      architecturaux: "arquitectónicos", culturels: "culturales", prennent: "cobran / toman", sens: "sentido",
+      intéresse: "interesa", lieux: "lugares", emblématiques: "emblemáticos", comprendre: "comprender",
+      contexte: "contexto", différent: "diferente", demande: "requiere / pide", curiosité: "curiosidad",
+      disponibilité: "disponibilidad", imprévus: "imprevistos", cycle: "ciclo", groupes: "grupos",
+      amis: "amigos", lancent: "lanzan", défis: "retos / desafíos", semaine: "semana",
+      cinéma: "cine", écouter: "escuchar", podcast: "pódcast", investigation: "investigación",
+      initiatives: "iniciativas", susciter: "suscitar / despertar", riches: "ricos", condition: "condición",
+      rester: "permanecer", souples: "flexibles", transformer: "transformar", apprentissage: "aprendizaje",
+      contrainte: "obligación / carga", culpabilisante: "culpabilizante", bilan: "balance",
+      partagé: "compartido", suffit: "basta", ancrer: "anclar", raviver: "reavivar", envie: "ganas",
+      réseaux: "redes", sociaux: "sociales"
+    };
+
+    const INIT_ERRORS = [
+      { cat: "Orthographe & accords", wrong: "l’arquitecture", right: "l’architecture" },
+      { cat: "Orthographe & accords", wrong: "reseaux sociax", right: "réseaux sociaux" },
+      { cat: "Orthographe & accords", wrong: "sourprenant", right: "surprenante" },
+      { cat: "Prépositions & locutions", wrong: "a Korea", right: "en Corée" },
+      { cat: "Prépositions & locutions", wrong: "du le chaleur", right: "à cause de la chaleur" },
+      { cat: "Prépositions & locutions", wrong: "en instants", right: "par moments" },
+      { cat: "Auxiliaires & temps", wrong: "sommes voyager", right: "avons voyagé" },
+      { cat: "Auxiliaires & temps", wrong: "l’ai amusé", right: "je me suis amusée" },
+      { cat: "Auxiliaires & temps", wrong: "farais", right: "ferai / ferais" },
+      { cat: "Syntaxe & lexique", wrong: "mon dernière", right: "mon dernier" },
+      { cat: "Syntaxe & lexique", wrong: "au classe", right: "au cours" },
+      { cat: "Syntaxe & lexique", wrong: "obtenir l’habitude", right: "prendre l’habitude" }
+    ];
+
+    const KEY = "atelier_fr_mobile_v5";
+    let state = (() => {
+      try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; }
+    })() || { texts: {}, errors: [...INIT_ERRORS], library: [], completedDays: {} };
+    if (!state.completedDays || typeof state.completedDays !== "object") {
+      state.completedDays = {};
+    }
+
+    // Automatically open the first pending (not completed) day on load
+    const firstPendingIdx = DAYS.findIndex((d) => !state.completedDays[d.id]);
+    let dayIdx = firstPendingIdx !== -1 ? firstPendingIdx : 0;
+    let flipped = false, libFilter = "Tous", activeWord = "";
+
+    // Biblio quick review state
+    let libMode = "list";
+    let reviewIdx = 0;
+    let hideEs = true;
+    let reviewRevealed = false;
+    let reviewDeck = [];
+    let touchStartX = 0;
+
+    const save = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      const doneCount = DAYS.filter((d) => state.completedDays[d.id]).length;
+      document.getElementById("dayChip").textContent = `${doneCount}/${DAYS.length} j.`;
+      document.getElementById("learnChip").textContent = `${state.errors.length} ap.`;
+      document.getElementById("libChip").textContent = `${state.library.length} bib.`;
+    };
+
+    const toast = (m) => {
+      const t = document.getElementById("toast");
+      t.textContent = m;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1900);
+    };
+
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        ["today", "errors", "library"].forEach((id) => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== b.dataset.tab);
+        });
+        if (b.dataset.tab === "errors") renderErrors();
+        if (b.dataset.tab === "library") renderLibrary();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
+
+    function autoCorrectText(raw) {
+      const notes = [];
+      let out = raw;
+      const rules = [
+        [/\ba Korea\b/gi, "en Corée", "Pays féminin/voyelle → en Corée"],
+        [/\bdu le chaleur\b/gi, "à cause de la chaleur", "Cause → à cause de la chaleur"],
+        [/\bres[eé]aux sociax\b/gi, "réseaux sociaux", "Pluriel en -aux → réseaux sociaux"],
+        [/\bl’arquitecture\b/gi, "l’architecture", "Orthographe → architecture"],
+        [/\bsourprenant\b/gi, "surprenante", "Orthographe & accord → surprenante"],
+        [/\bsommes voyager\b/gi, "avons voyagé", "Auxiliaire avoir → avons voyagé"],
+        [/\bmon derni[eè]re\b/gi, "mon dernier", "Genre masculin → mon dernier"],
+        [/\bau classe\b/gi, "au cours", "Lexique → au cours"],
+        [/\bobtenir l’habitude\b/gi, "prendre l’habitude", "Collocation → prendre l’habitude"],
+        [/\bfarais\b/gi, "ferai", "Futur simple → ferai"]
+      ];
+      rules.forEach(([re, rep, note]) => {
+        if (re.test(out)) {
+          out = out.replace(re, rep);
+          notes.push(note);
+        }
+      });
+      return { out, notes };
+    }
+
+    function normalizeToken(raw) {
+      return (raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^(l|d|j|n|m|t|s|qu)[’']/i, "")
+        .replace(/[.,;:!?«»"()’'—-]/g, "");
+    }
+
+    function findLocalTranslation(w) {
+      if (DICT[w]) return DICT[w];
+      const candidates = [
+        w.replace(/(ées|és|ée|es|e)$/i, ""),
+        w.replace(/(aient|ais|ait|ions|iez|ent)$/i, ""),
+        w.replace(/(ement|ation|ition|eux|euse|aux|al)$/i, "")
+      ];
+      for (const c of candidates) {
+        if (c.length >= 3 && DICT[c]) return DICT[c];
+      }
+      const prefixHit = Object.entries(DICT).find(([k]) =>
+        k.length >= 4 && w.length >= 4 && (w.startsWith(k.slice(0, 5)) || k.startsWith(w.slice(0, 5)))
+      );
+      return prefixHit ? `${prefixHit[1]} (aprox.)` : null;
+    }
+
+    function renderDay() {
+      const strip = document.getElementById("dayStrip");
+      strip.innerHTML = "";
+      DAYS.forEach((d, i) => {
+        const isDone = !!state.completedDays[d.id];
+        const b = document.createElement("button");
+        b.className = `day-btn ${i === dayIdx ? "active" : ""} ${isDone ? "done" : ""}`;
+        b.textContent = isDone ? `${d.label} ✓` : d.label;
+        b.onclick = () => { dayIdx = i; flipped = false; activeWord = ""; renderDay(); };
+        strip.appendChild(b);
+      });
+
+      const d = DAYS[dayIdx];
+      const isCurrentDone = !!state.completedDays[d.id];
+      const completeBtn = document.getElementById("toggleCompleteBtn");
+      completeBtn.className = `btn-complete ${isCurrentDone ? "done" : ""}`;
+      completeBtn.textContent = isCurrentDone ? "Journée terminée ✓" : "Marquer comme terminé";
+      document.getElementById("dayStatusText").innerHTML = isCurrentDone
+        ? `<strong>${d.label}</strong> · Journée validée`
+        : `<strong>${d.label}</strong> · En cours`;
+
+      document.getElementById("quoteText").textContent = d.quote;
+      document.getElementById("quoteAuthor").textContent = `— ${d.author}`;
+      document.getElementById("podTitle").textContent = d.pod.title;
+      document.getElementById("podDesc").textContent = d.pod.desc;
+      document.getElementById("podPill").textContent = d.pod.dur;
+      document.getElementById("podDur").textContent = d.pod.dur;
+      document.getElementById("domainTag").textContent = d.domain;
+      document.getElementById("topicPrompt").textContent = d.topic;
+      document.getElementById("writingArea").value = state.texts[d.id] || "";
+      document.getElementById("correctionBox").classList.add("hidden");
+
+      document.getElementById("flashPos").textContent = d.flash.pos;
+      document.getElementById("flashWord").textContent = d.flash.word;
+      document.getElementById("flashEs").textContent = d.flash.es;
+      document.getElementById("flashEx").textContent = `« ${d.flash.ex} »`;
+      document.getElementById("flashTrap").textContent = d.flash.trap;
+      document.getElementById("flashFront").classList.toggle("hidden", flipped);
+      document.getElementById("flashBack").classList.toggle("hidden", !flipped);
+
+      const target = d.flash.word.split(" ").pop().toLowerCase().slice(0, 5);
+      const r = document.getElementById("reading");
+      r.innerHTML = d.reading.map((para) => {
+        const tokens = para.split(/(\s+)/).map((tok) => {
+          if (!tok.trim()) return tok;
+          const clean = normalizeToken(tok);
+          return `<span class="word-clickable ${clean.includes(target) ? "target" : ""} ${activeWord && clean === activeWord ? "active" : ""}" data-w="${clean}">${tok}</span>`;
+        }).join("");
+        return `<p>${tokens}</p>`;
+      }).join("");
+
+      r.querySelectorAll(".word-clickable").forEach((el) => {
+    document.getElementById("toggleCompleteBtn").onclick = () => {
+      const d = DAYS[dayIdx];
+      const next = !state.completedDays[d.id];
+      state.completedDays[d.id] = next;
+      save();
+      renderDay();
+      toast(next ? `${d.label} marquée comme terminée ✓` : `${d.label} remise en cours`);
+    };
+
+    document.getElementById("toggleModelBtn").onclick = () => {
+    function getFilteredLibrary() {
+      const q = document.getElementById("libSearch").value.toLowerCase();
+      return state.library.filter((x) =>
+        (libFilter === "Tous" || x.cat === libFilter) &&
+        (!q || x.word.toLowerCase().includes(q) || (x.es || "").toLowerCase().includes(q))
+      );
+    }
+
+    function syncReviewDeck(shuffle = false) {
+      const items = [...getFilteredLibrary()];
+      if (shuffle) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+      }
+      reviewDeck = items;
+      if (reviewIdx >= reviewDeck.length) reviewIdx = 0;
+      reviewRevealed = false;
+    }
+
+    function renderReview() {
+      const stage = document.getElementById("reviewStage");
+      const nav = document.getElementById("reviewNav");
+      const counter = document.getElementById("reviewCounter");
+      const toggleEsBtn = document.getElementById("toggleEsBtn");
+
+      toggleEsBtn.textContent = hideEs ? "Afficher l’espagnol" : "Masquer l’espagnol";
+
+      if (!reviewDeck.length) {
+        stage.innerHTML = `<div class="review-card" style="cursor:default;">
+          <div style="font-weight:600; margin-bottom:6px;">Aucun mot à réviser</div>
+          <div style="font-size:0.86rem; color:var(--muted); max-width:280px;">
+            Enregistre des mots depuis <em>Lecture adaptée</em>, <em>Flashcard</em> ou <em>Nouvelles expressions &amp; mots</em> pour lancer ton repaso rápido.
+          </div>
+        </div>`;
+        nav.classList.add("hidden");
+        counter.textContent = "0 / 0";
+        return;
+      }
+
+      nav.classList.remove("hidden");
+      const card = reviewDeck[reviewIdx];
+      const showEs = !hideEs || reviewRevealed;
+
+      stage.innerHTML = `
+        <div class="review-card" id="activeReviewCard" role="button" tabindex="0">
+          <div class="review-word">${card.word}</div>
+          ${showEs
+            ? `<div class="review-es">${card.es || "—"}</div>`
+            : `<div class="review-hint">Touche pour voir la traduction · glisse pour changer</div>`}
+        </div>
+      `;
+      counter.textContent = `${reviewIdx + 1} / ${reviewDeck.length}`;
+
+      const activeCard = document.getElementById("activeReviewCard");
+      activeCard.onclick = () => {
+        if (hideEs) {
+          reviewRevealed = !reviewRevealed;
+          renderReview();
+        }
+      };
+      activeCard.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      activeCard.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0) goNextReview();
+          else goPrevReview();
+        }
+      }, { passive: true });
+    }
+
+    function goNextReview() {
+      if (!reviewDeck.length) return;
+      reviewIdx = (reviewIdx + 1) % reviewDeck.length;
+      reviewRevealed = false;
+      renderReview();
+    }
+
+    function goPrevReview() {
+      if (!reviewDeck.length) return;
+      reviewIdx = (reviewIdx - 1 + reviewDeck.length) % reviewDeck.length;
+      reviewRevealed = false;
+      renderReview();
+    }
+
+    function renderLibrary() {
+      const cats = ["Tous", "Expressions", "Verbes", "Substantifs", "Adjectifs", "Adverbes"];
+      document.getElementById("libFilters").innerHTML = cats.map((c) => `
+        <button class="day-btn ${libFilter === c ? "active" : ""}" onclick="setFilter('${c}')">${c}</button>
+      `).join("");
+
+      const isReview = libMode === "review";
+      document.getElementById("modeListBtn").classList.toggle("active", !isReview);
+      document.getElementById("modeReviewBtn").classList.toggle("active", isReview);
+      document.getElementById("libGrid").classList.toggle("hidden", isReview);
+      document.getElementById("libReview").classList.toggle("hidden", !isReview);
+
+      if (isReview) {
+        syncReviewDeck(false);
+        renderReview();
+        return;
+      }
+
+      const items = getFilteredLibrary();
+      document.getElementById("libGrid").innerHTML = items.length ? items.map((x, i) => `
+        <div class="lib-card">
+          <div>
+            <div style="font-weight:600;">${x.word}</div>
+            <div style="font-size:0.86rem; color:var(--muted);">${x.es || ""}</div>
+          </div>
+          <button class="btn sm" onclick="delLib(${i})">×</button>
+        </div>
+      `).join("") : `<p style="color:var(--muted); font-size:0.88rem;">Aucune ressource.</p>`;
+    }
+    window.setFilter = (c) => { libFilter = c; reviewIdx = 0; renderLibrary(); };
+    window.delLib = (i) => { state.library.splice(i, 1); save(); renderLibrary(); };
+    document.getElementById("libSearch").oninput = () => { reviewIdx = 0; renderLibrary(); };
+    document.getElementById("modeListBtn").onclick = () => { libMode = "list"; renderLibrary(); };
+    document.getElementById("modeReviewBtn").onclick = () => { libMode = "review"; reviewIdx = 0; renderLibrary(); };
+    document.getElementById("toggleEsBtn").onclick = () => { hideEs = !hideEs; reviewRevealed = false; renderReview(); };
+    document.getElementById("shuffleReviewBtn").onclick = () => { reviewIdx = 0; syncReviewDeck(true); renderReview(); toast("Cartes mélangées"); };
+    document.getElementById("nextReviewBtn").onclick = goNextReview;
+    document.getElementById("prevReviewBtn").onclick = goPrevReview;
+
+    // JSON Export / Import backup
+    document.getElementById("exportJsonBtn").onclick = () => {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "atelier-francais-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("Sauvegarde exportée");
+      } catch (e) {
+        toast("Export impossible");
+      }
+    };
+
+    const fileInput = document.getElementById("importFileInput");
+    document.getElementById("importJsonBtn").onclick = () => fileInput.click();
+    fileInput.onchange = (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === "object") {
+            state = {
+              texts: parsed.texts && typeof parsed.texts === "object" ? parsed.texts : {},
+              errors: Array.isArray(parsed.errors) ? parsed.errors : [...INIT_ERRORS],
+              library: Array.isArray(parsed.library) ? parsed.library : [],
+              completedDays: parsed.completedDays && typeof parsed.completedDays === "object" ? parsed.completedDays : {}
+            };
+            const nextPending = DAYS.findIndex((d) => !state.completedDays[d.id]);
+            dayIdx = nextPending !== -1 ? nextPending : 0;
+            save();
+            renderDay();
+            renderErrors();
+            renderLibrary();
+            toast("Sauvegarde importée");
+          }
+        } catch (e) {
+          toast("Fichier JSON invalide");
+        }
+      };
+      reader.readAsText(file);
+      fileInput.value = "";
+    };
+
+    save();
+    renderDay();
+  </script>
+</body>
+</html>
